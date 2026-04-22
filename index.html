@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Swift Playgrounds — Appending to an Array Visualizer</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-diamond">
+          <span>▶</span>
+        </div>
+        <div class="logo-text">
+          <span class="logo-title">Swift Playgrounds</span>
+          <span class="logo-subtitle">Appending to an Array — Visualizer</span>
+        </div>
+      </div>
+      <div class="header-tags">
+        <span class="tag">CSC40</span>
+        <span class="tag accent">Learn to Code 2</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Phase indicator -->
+    <div class="phase-bar" id="phaseBar">
+      <div class="phase-item active" id="phase1">
+        <span class="phase-num">1</span>
+        <span class="phase-label">Filter &amp; Append</span>
+        <span class="phase-desc">Build the blockSet array</span>
+      </div>
+      <div class="phase-divider">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="phase-item" id="phase2">
+        <span class="phase-num">2</span>
+        <span class="phase-label">Place Blocks</span>
+        <span class="phase-desc">Stack 6 blocks at each coordinate</span>
+      </div>
+    </div>
+
+    <div class="workspace">
+
+      <!-- Left: Code + Log -->
+      <section class="panel code-panel">
+        <div class="panel-chrome">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="panel-name">main.swift</span>
+        </div>
+        <pre class="code-area" id="codeArea"></pre>
+
+        <!-- Execution log -->
+        <div class="log-panel">
+          <div class="log-chrome">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 19h16M4 15h16M4 11h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>Execution Log</span>
+            <span class="log-counter" id="logCounter">0 steps</span>
+          </div>
+          <div class="log-scroll" id="logScroll">
+            <p class="log-empty" id="logEmpty">Press <kbd>Play</kbd> or <kbd>Step</kbd> to begin execution...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Board + Controls + Inspector -->
+      <section class="panel board-panel">
+
+        <!-- Controls -->
+        <div class="toolbar">
+          <button class="tb-btn primary" id="btnPlay" title="Play / Pause (Space)">
+            <svg id="iconPlay" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="iconPause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            <span id="playLabel">Play</span>
+          </button>
+          <button class="tb-btn" id="btnStep" title="Next Step (→)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            Step
+          </button>
+          <button class="tb-btn" id="btnReset" title="Reset (R)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" fill="currentColor"/></svg>
+            Reset
+          </button>
+          <div class="tb-spacer"></div>
+          <div class="speed-group">
+            <label>Speed</label>
+            <input type="range" id="speedRange" min="1" max="5" value="3">
+            <span class="speed-val" id="speedVal">3×</span>
+          </div>
+        </div>
+
+        <!-- Board -->
+        <div class="board-container">
+          <div class="axis-label axis-col">Column →</div>
+          <div class="board-col-nums" id="colNums"></div>
+          <div class="board-row-area">
+            <div class="axis-label axis-row">Row&nbsp;↓</div>
+            <div class="board-row-nums" id="rowNums"></div>
+            <div class="grid-wrap">
+              <div class="grid" id="grid"></div>
+              <!-- Condition overlay labels -->
+              <div class="condition-overlay" id="condOverlay"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend-bar">
+          <div class="legend-chip">
+            <span class="swatch swatch-pending"></span>
+            Checking
+          </div>
+          <div class="legend-chip">
+            <span class="swatch swatch-accepted"></span>
+            In blockSet
+          </div>
+          <div class="legend-chip">
+            <span class="swatch swatch-rejected"></span>
+            Skipped
+          </div>
+          <div class="legend-chip">
+            <span class="swatch swatch-block"></span>
+            Block
+          </div>
+        </div>
+
+        <!-- Inspector -->
+        <div class="inspector">
+          <div class="inspector-chrome">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Variable Inspector
+          </div>
+          <div class="inspector-grid" id="inspectorGrid">
+            <div class="insp-empty">No variables yet</div>
+          </div>
+        </div>
+
+        <!-- blockSet preview -->
+        <div class="arrayset-panel" id="arraySetPanel">
+          <div class="arrayset-chrome">
+            <span class="arrayset-label">blockSet</span>
+            <span class="arrayset-count" id="arraySetCount">0 items</span>
+          </div>
+          <div class="arrayset-body" id="arraySetBody">
+            <span class="arrayset-empty">Empty array — items will appear as they are appended</span>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>Learn to Code 2 — Arrays: Appending &bull; Grade 9 Beginners &bull; CSC40 Computer Science and AI</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
